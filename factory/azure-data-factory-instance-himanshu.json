@@ -1,0 +1,16 @@
+{
+	"name": "azure-data-factory-instance-himanshu",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "eastus",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "6b93f6b8-f191-404e-96f8-802d0c982150",
+		"tenantId": "0ffa3a95-2475-4684-b6aa-8c47de5cd329"
+	}
+}
