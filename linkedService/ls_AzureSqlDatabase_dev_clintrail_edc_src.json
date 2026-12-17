@@ -1,6 +1,14 @@
 {
 	"name": "ls_AzureSqlDatabase_dev_clintrail_edc_src",
 	"properties": {
+		"parameters": {
+			"pLsServerName": {
+				"type": "string"
+			},
+			"pLsDatabaseName": {
+				"type": "string"
+			}
+		},
 		"annotations": [],
 		"type": "AzureSqlDatabase",
 		"typeProperties": {
