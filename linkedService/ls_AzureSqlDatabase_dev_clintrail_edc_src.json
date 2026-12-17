@@ -13,7 +13,7 @@
 		"type": "AzureSqlDatabase",
 		"typeProperties": {
 			"server": "azure-ms-sql-server-himanshu.database.windows.net",
-			"database": "dev_clintrail_edc_src",
+			"database": "@{linkedService().pLsDatabaseName}",
 			"encrypt": "optional",
 			"trustServerCertificate": false,
 			"authenticationType": "SQL",
