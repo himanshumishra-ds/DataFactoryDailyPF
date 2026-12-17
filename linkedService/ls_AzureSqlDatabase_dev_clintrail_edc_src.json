@@ -1,0 +1,23 @@
+{
+	"name": "ls_AzureSqlDatabase_dev_clintrail_edc_src",
+	"properties": {
+		"annotations": [],
+		"type": "AzureSqlDatabase",
+		"typeProperties": {
+			"server": "azure-ms-sql-server-himanshu.database.windows.net",
+			"database": "dev_clintrail_edc_src",
+			"encrypt": "optional",
+			"trustServerCertificate": false,
+			"authenticationType": "SQL",
+			"userName": "CloudSA3752a683",
+			"password": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "AzureKeyVault1",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": "sql-admin-password"
+			}
+		}
+	}
+}
