@@ -3,26 +3,24 @@
 	"properties": {
 		"activities": [
 			{
-				"name": "Lookup_sql_server_control_Table",
-				"description": "This is the lookup table , name is \nsrcEdcClintrailToLandControl and schema is \"edcsrcmetadata\" , which is inside the database in azure sql server , dev_clintrail_edc_src",
+				"name": "Lookup_table_source_to_landing",
 				"type": "Lookup",
 				"dependsOn": [],
 				"policy": {
 					"timeout": "0.12:00:00",
-					"retry": 3,
+					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
 					"secureInput": false
 				},
-				"userProperties": [],
 				"typeProperties": {
 					"source": {
 						"type": "AzureSqlSource",
-						"queryTimeout": "02:00:00",
+						"queryTimeout": "00:05:00",
 						"partitionOption": "None"
 					},
 					"dataset": {
-						"referenceName": "AzureSqlTable1",
+						"referenceName": "ds_azuresql_param",
 						"type": "DatasetReference"
 					},
 					"firstRowOnly": false
