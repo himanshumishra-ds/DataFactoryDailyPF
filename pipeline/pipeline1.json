@@ -16,12 +16,19 @@
 				"typeProperties": {
 					"source": {
 						"type": "AzureSqlSource",
+						"sqlReaderQuery": "",
 						"queryTimeout": "00:05:00",
 						"partitionOption": "None"
 					},
 					"dataset": {
 						"referenceName": "ds_azuresql_param",
-						"type": "DatasetReference"
+						"type": "DatasetReference",
+						"parameters": {
+							"p_ds_servername": "azure-ms-sql-server-himanshu.database.windows.net",
+							"p_ds_databasename": "dev_clintrail_edc_src",
+							"p_ds_schemaname": "edcsrcmetadata",
+							"p_ds_tablename": "srcEdcClintrailToLandControl"
+						}
 					},
 					"firstRowOnly": false
 				}
