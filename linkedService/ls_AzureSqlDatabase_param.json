@@ -12,8 +12,8 @@
 		"annotations": [],
 		"type": "AzureSqlDatabase",
 		"typeProperties": {
-			"server": "azure-ms-sql-server-himanshu.database.windows.net",
-			"database": "dev_clintrail_edc_src",
+			"server": "@{linkedService().p_ls_servername}",
+			"database": "@{linkedService().p_ls_databasename}",
 			"encrypt": "optional",
 			"trustServerCertificate": false,
 			"authenticationType": "SQL",
