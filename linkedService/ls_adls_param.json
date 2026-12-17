@@ -1,15 +1,10 @@
 {
 	"name": "ls_adls_param",
 	"properties": {
-		"parameters": {
-			"p_ls_storageaccount": {
-				"type": "string"
-			}
-		},
 		"annotations": [],
 		"type": "AzureBlobFS",
 		"typeProperties": {
-			"url": "https://@{linkedService().p_ls_storageaccount}.dfs.core.windows.net",
+			"url": "https://devclintrailedcsrc.dfs.core.windows.net",
 			"accountKey": {
 				"type": "AzureKeyVaultSecret",
 				"store": {
