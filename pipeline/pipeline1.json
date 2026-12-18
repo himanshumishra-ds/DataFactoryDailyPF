@@ -134,6 +134,61 @@
 									}
 								}
 							]
+						},
+						{
+							"name": "LookupGetMaxMetaData",
+							"description": "here we are finding the maximum value of modified date column \nselect max(modified_ts) from src.DM",
+							"type": "Lookup",
+							"dependsOn": [
+								{
+									"activity": "copy_data_sql_server_to_landing",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 3,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "AzureSqlSource",
+									"sqlReaderQuery": {
+										"value": "@concat('select max(',coalesce(item().WatermarkColName,'modified_ts'),')',' from ' ,item().SrcSchemaName,'.',item().SrcTableName)\r\n\r\n\r\n",
+										"type": "Expression"
+									},
+									"queryTimeout": "00:30:00",
+									"partitionOption": "None"
+								},
+								"dataset": {
+									"referenceName": "ds_azuresql_param",
+									"type": "DatasetReference",
+									"parameters": {
+										"p_ds_servername": {
+											"value": "@item().SrcServerName",
+											"type": "Expression"
+										},
+										"p_ds_databasename": {
+											"value": "@item().SrcDatabaseName",
+											"type": "Expression"
+										},
+										"p_ds_schemaname": {
+											"value": "@item().SrcSchemaName",
+											"type": "Expression"
+										},
+										"p_ds_tablename": {
+											"value": "@item().SrcTableName",
+											"type": "Expression"
+										}
+									}
+								},
+								"firstRowOnly": false
+							}
 						}
 					]
 				}
