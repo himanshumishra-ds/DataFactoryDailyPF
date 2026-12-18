@@ -159,7 +159,7 @@
 								"source": {
 									"type": "AzureSqlSource",
 									"sqlReaderQuery": {
-										"value": "@concat('select max(',coalesce(item().WatermarkColName,'modified_ts'),')',' from ' ,item().SrcSchemaName,'.',item().SrcTableName)\r\n\r\n\r\n",
+										"value": "@concat('select max(',coalesce(item().WatermarkColName,'modified_ts'),')' ,' as NewWatermarkValue ',' from ' ,item().SrcSchemaName,'.',item().SrcTableName)\n\n\n",
 										"type": "Expression"
 									},
 									"queryTimeout": "00:30:00",
@@ -209,9 +209,38 @@
 								"secureInput": false
 							},
 							"userProperties": [],
+							"typeProperties": {
+								"storedProcedureName": "edcsrcmetadata.usp_UpdateMxWatermark",
+								"storedProcedureParameters": {
+									"MetadataId": {
+										"value": {
+											"value": "@item().MetadataId",
+											"type": "Expression"
+										},
+										"type": "Int32"
+									},
+									"NewWatermarkValue": {
+										"value": {
+											"value": "@activity('LookupGetMaxMetaData').output",
+											"type": "Expression"
+										},
+										"type": "String"
+									}
+								}
+							},
 							"linkedServiceName": {
 								"referenceName": "ls_AzureSqlDatabase_dev_clintrail_edc_src",
-								"type": "LinkedServiceReference"
+								"type": "LinkedServiceReference",
+								"parameters": {
+									"pLsServerName": {
+										"value": "@item().SrcServerName",
+										"type": "Expression"
+									},
+									"pLsDatabaseName": {
+										"value": "@item().SrcDatabaseName",
+										"type": "Expression"
+									}
+								}
 							}
 						}
 					]
