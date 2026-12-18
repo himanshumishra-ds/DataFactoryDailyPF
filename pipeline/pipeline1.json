@@ -221,10 +221,10 @@
 									},
 									"NewWatermarkValue": {
 										"value": {
-											"value": "@activity('LookupGetMaxMetaData').output",
+											"value": "@activity('LookupGetMaxMetaData').output.value[0].NewWatermarkValue\n",
 											"type": "Expression"
 										},
-										"type": "String"
+										"type": "Datetime"
 									}
 								}
 							},
