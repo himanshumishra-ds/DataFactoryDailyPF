@@ -227,11 +227,17 @@
 										"type": "Datetime"
 									},
 									"RowsCopied": {
-										"value": "",
+										"value": {
+											"value": "@activity('copy_data_sql_server_to_landing').output.rowsCopied",
+											"type": "Expression"
+										},
 										"type": "Int32"
 									},
 									"PipelineRunId ": {
-										"value": "",
+										"value": {
+											"value": "@pipeline().RunId",
+											"type": "Expression"
+										},
 										"type": "String"
 									}
 								}
