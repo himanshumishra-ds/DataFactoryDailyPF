@@ -225,6 +225,14 @@
 											"type": "Expression"
 										},
 										"type": "Datetime"
+									},
+									"RowsCopied": {
+										"value": "",
+										"type": "Int32"
+									},
+									"PipelineRunId ": {
+										"value": "",
+										"type": "String"
 									}
 								}
 							},
