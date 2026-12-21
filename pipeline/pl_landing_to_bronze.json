@@ -3,8 +3,8 @@
 	"properties": {
 		"activities": [
 			{
-				"name": "nb_adlsgen2_to_bronze",
-				"type": "DatabricksNotebook",
+				"name": "Lookup_table_landing_to_bronze",
+				"type": "Lookup",
 				"dependsOn": [],
 				"policy": {
 					"timeout": "0.12:00:00",
@@ -15,11 +15,68 @@
 				},
 				"userProperties": [],
 				"typeProperties": {
-					"notebookPath": "/Users/himanshumishra001@hotmail.com/intelli_data_engineering_repository/Clinical_Trial_Project/Notebooks_clinTrial/nb_adlsgen2_to_bronze"
-				},
-				"linkedServiceName": {
-					"referenceName": "ls_AzureDatabricks_clinTrial",
-					"type": "LinkedServiceReference"
+					"source": {
+						"type": "AzureSqlSource",
+						"queryTimeout": "00:05:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "ds_azuresql_param",
+						"type": "DatasetReference",
+						"parameters": {
+							"p_ds_servername": "azure-ms-sql-server-himanshu.database.windows.net",
+							"p_ds_databasename": "dev_clintrail_edc_src",
+							"p_ds_schemaname": "edcsrcmetadata",
+							"p_ds_tablename": "srcEdcLandToBronzeControl"
+						}
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "ForEach1",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Lookup_table_landing_to_bronze",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Lookup_table_landing_to_bronze').output.value",
+						"type": "Expression"
+					},
+					"activities": [
+						{
+							"name": "nb_adlsgen2_to_bronze",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"typeProperties": {
+								"notebookPath": "/Users/himanshumishra001@hotmail.com/intelli_data_engineering_repository/Clinical_Trial_Project/NotclinTrial/nb_adlsgen2_to_bronzeebooks_",
+								"baseParameters": {
+									"Domain": {
+										"value": "@activity('Lookup_table_landing_to_bronze').output.value",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "ls_AzureDatabricks_clinTrial",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
 				}
 			}
 		],
