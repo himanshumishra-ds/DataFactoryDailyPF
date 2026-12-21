@@ -65,7 +65,7 @@
 							},
 							"userProperties": [],
 							"typeProperties": {
-								"notebookPath": "/Users/himanshumishra001@hotmail.com/intelli_data_engineering_repository/Clinical_Trial_Project/NotclinTrial/nb_adlsgen2_to_bronzeebooks_",
+								"notebookPath": "/Users/himanshumishra001@hotmail.com/intelli_data_engineering_repository/Clinical_Trial_Project/landing_bronze_load/sql_bronze/HIM_nb_landing_bronze",
 								"baseParameters": {
 									"Domain": {
 										"value": "@string(item().Domain)\r\n",
@@ -80,7 +80,7 @@
 										"type": "Expression"
 									},
 									"SrcContainerName": {
-										"value": "\n\n@string(item().srcContainerName)",
+										"value": "@string(item().srcContainerName)",
 										"type": "Expression"
 									},
 									"StorageAccName": {
