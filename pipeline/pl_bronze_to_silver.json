@@ -1,0 +1,9 @@
+{
+	"name": "pl_bronze_to_silver",
+	"properties": {
+		"folder": {
+			"name": "dev_clintrail/SqlServerSrc_ADLSGen2Landing"
+		},
+		"annotations": []
+	}
+}
