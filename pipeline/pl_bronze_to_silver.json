@@ -47,13 +47,13 @@
 				"userProperties": [],
 				"typeProperties": {
 					"items": {
-						"value": "@activity('Lookup_table_landing_to_bronze').output.value",
+						"value": "@activity('Lookup_table_bronze_to_silver').output.value",
 						"type": "Expression"
 					},
 					"batchCount": 10,
 					"activities": [
 						{
-							"name": "nb_adlsgen2_to_bronze",
+							"name": "nb_bronze_silver_load",
 							"type": "DatabricksNotebook",
 							"dependsOn": [],
 							"policy": {
@@ -65,7 +65,7 @@
 							},
 							"userProperties": [],
 							"typeProperties": {
-								"notebookPath": "/Users/himanshumishra001@hotmail.com/intelli_data_engineering_repository/Clinical_Trial_Project/landing_bronze_load/sql_bronze/HIM_nb_landing_bronze",
+								"notebookPath": "/Users/himanshumishra001@hotmail.com/intelli_data_engineering_repository/Clinical_Trial_Project/bronze_silver_load/Him_nb_bronze_silver_load",
 								"baseParameters": {
 									"Domain": {
 										"value": "@string(item().Domain)\r\n",
@@ -79,20 +79,20 @@
 										"value": "\n\n@string(item().MetadataId)",
 										"type": "Expression"
 									},
-									"SrcContainerName": {
-										"value": "@string(item().srcContainerName)",
+									"SrcCatalog": {
+										"value": "@string(item().SrcCatalog)",
 										"type": "Expression"
 									},
-									"StorageAccName": {
-										"value": "@string(item().StorageAccName)",
+									"SrcSchema": {
+										"value": "@string(item().SrcSchema)",
 										"type": "Expression"
 									},
 									"TgtCatalog": {
 										"value": "@string(item().TgtCatalog)",
 										"type": "Expression"
 									},
-									"TgtContainerName": {
-										"value": "@string(item().TgtContainerName)",
+									"BusinessKey": {
+										"value": "@string(item().BusinessKey)",
 										"type": "Expression"
 									},
 									"TgtSchema": {
@@ -101,6 +101,10 @@
 									},
 									"TgtTableName": {
 										"value": "@string(item().TgtTableName)",
+										"type": "Expression"
+									},
+									"SrcTableName": {
+										"value": "@string(item().SrcTableName)",
 										"type": "Expression"
 									}
 								}
