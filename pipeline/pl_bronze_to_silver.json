@@ -57,7 +57,7 @@
 					"batchCount": 10,
 					"activities": [
 						{
-							"name": "nb_bronze_silver_load",
+							"name": "Him_nb_bronze_silver_load",
 							"type": "DatabricksNotebook",
 							"dependsOn": [],
 							"policy": {
