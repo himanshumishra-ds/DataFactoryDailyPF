@@ -17,6 +17,10 @@
 				"typeProperties": {
 					"source": {
 						"type": "AzureSqlSource",
+						"sqlReaderQuery": {
+							"value": "@concat('select * from [',pipeline().parameters.pPLschemaname,'].[',pipeline().parameters.pPLtablename,'] where enabled=''True''')",
+							"type": "Expression"
+						},
 						"queryTimeout": "00:05:00",
 						"partitionOption": "None"
 					},
@@ -118,6 +122,16 @@
 				}
 			}
 		],
+		"parameters": {
+			"pPLschemaname": {
+				"type": "String",
+				"defaultValue": "edcsrcmetadata"
+			},
+			"pPLtablename": {
+				"type": "String",
+				"defaultValue": "srcEdcBronzeToSilverControl"
+			}
+		},
 		"folder": {
 			"name": "dev_clintrail/SqlServerSrc_ADLSGen2Landing"
 		},
