@@ -13,10 +13,21 @@
 					"secureOutput": false,
 					"secureInput": false
 				},
-				"userProperties": [],
+				"userProperties": [
+					{
+						"name": "pdabasename"
+					},
+					{
+						"name": "pschemaname"
+					},
+					{
+						"name": "ptablename"
+					}
+				],
 				"typeProperties": {
 					"source": {
 						"type": "AzureSqlSource",
+						"sqlReaderQuery": "",
 						"queryTimeout": "00:05:00",
 						"partitionOption": "None"
 					},
