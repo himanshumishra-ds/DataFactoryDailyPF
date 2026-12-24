@@ -79,19 +79,19 @@
 										"value": "@string(item().EntityType)",
 										"type": "Expression"
 									},
-									"ScdType": {
+									"scdType": {
 										"value": "@string(item().ScdType)",
 										"type": "Expression"
 									},
-									"SrcCatalog": {
+									"srcCatalog": {
 										"value": "@string(item().SrcCatalog)",
 										"type": "Expression"
 									},
-									"SrcSchema": {
+									"srcSchema": {
 										"value": "@string(item().SrcSchema)",
 										"type": "Expression"
 									},
-									"TgtCatalog": {
+									"tgtCatalog": {
 										"value": "@string(item().TgtCatalog)",
 										"type": "Expression"
 									},
@@ -99,15 +99,15 @@
 										"value": "@string(item().BusinessKey)",
 										"type": "Expression"
 									},
-									"TgtSchema": {
+									"tgtSchema": {
 										"value": "@string(item().TgtSchema)",
 										"type": "Expression"
 									},
-									"TgtTableName": {
+									"tgtTableName": {
 										"value": "@string(item().TgtTableName)",
 										"type": "Expression"
 									},
-									"SrcTableName": {
+									"srcTableName": {
 										"value": "@string(item().SrcTableName)",
 										"type": "Expression"
 									}
