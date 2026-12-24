@@ -38,11 +38,11 @@
 				}
 			},
 			{
-				"name": "ForEach1",
+				"name": "ForEachDimension",
 				"type": "ForEach",
 				"dependsOn": [
 					{
-						"activity": "Lookup_table_silver_to_gold",
+						"activity": "Filter_Dim",
 						"dependencyConditions": [
 							"Succeeded"
 						]
@@ -51,10 +51,10 @@
 				"userProperties": [],
 				"typeProperties": {
 					"items": {
-						"value": "@activity('Lookup_table_silver_to_gold').output.value",
+						"value": "@activity('Filter_Dim').output.value",
 						"type": "Expression"
 					},
-					"batchCount": 10,
+					"isSequential": true,
 					"activities": [
 						{
 							"name": "nb_gold_dimensions_load",
@@ -117,8 +117,297 @@
 								"referenceName": "ls_AzureDatabricks_clinTrial",
 								"type": "LinkedServiceReference"
 							}
+						},
+						{
+							"name": "Success_Stored procedure_ edcsrcmetadata-usp-InsertAuditLog",
+							"type": "SqlServerStoredProcedure",
+							"dependsOn": [
+								{
+									"activity": "nb_gold_dimensions_load",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": []
+						},
+						{
+							"name": "Fail_Stored procedure_ edcsrcmetadata-usp-InsertAuditLog",
+							"type": "SqlServerStoredProcedure",
+							"dependsOn": [
+								{
+									"activity": "nb_gold_dimensions_load",
+									"dependencyConditions": [
+										"Failed"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": []
 						}
 					]
+				}
+			},
+			{
+				"name": "ForEachDimension_copy1",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Filter_FACT",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Filter_FACT').output.value",
+						"type": "Expression"
+					},
+					"isSequential": true,
+					"activities": [
+						{
+							"name": "nb_gold_fact_load_copy1",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": "/Users/himanshumishra001@hotmail.com/intelli_data_engineering_repository/Clinical_Trial_Project/silver_gold_load/nb_gold_facts",
+								"baseParameters": {
+									"EntityName": {
+										"value": "@string(item().EntityName)\n",
+										"type": "Expression"
+									},
+									"EntityType": {
+										"value": "@string(item().EntityType)",
+										"type": "Expression"
+									},
+									"scdType": {
+										"value": "@string(item().ScdType)",
+										"type": "Expression"
+									},
+									"srcCatalog": {
+										"value": "@string(item().SrcCatalog)",
+										"type": "Expression"
+									},
+									"srcSchema": {
+										"value": "@string(item().SrcSchema)",
+										"type": "Expression"
+									},
+									"tgtCatalog": {
+										"value": "@string(item().TgtCatalog)",
+										"type": "Expression"
+									},
+									"businessKey": {
+										"value": "@string(item().BusinessKey)",
+										"type": "Expression"
+									},
+									"tgtSchema": {
+										"value": "@string(item().TgtSchema)",
+										"type": "Expression"
+									},
+									"tgtTableName": {
+										"value": "@string(item().TgtTableName)",
+										"type": "Expression"
+									},
+									"srcTableName": {
+										"value": "@string(item().SrcTableName)",
+										"type": "Expression"
+									},
+									"eventDateCol": {
+										"value": "@string(item().EventDateCol)",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "ls_AzureDatabricks_clinTrial",
+								"type": "LinkedServiceReference"
+							}
+						},
+						{
+							"name": "Suuccess_SP_edcsrcmetadata-usp-InsertAuditLog",
+							"type": "SqlServerStoredProcedure",
+							"dependsOn": [
+								{
+									"activity": "nb_gold_fact_load_copy1",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"storedProcedureName": "[edcsrcmetadata].[usp_InsertAuditLog]",
+								"storedProcedureParameters": {
+									"activity_name": {
+										"value": {
+											"value": "nb_gold_facts",
+											"type": "Expression"
+										},
+										"type": "String"
+									},
+									"df_name": {
+										"value": {
+											"value": "@pipeline().DataFactory",
+											"type": "Expression"
+										},
+										"type": "String"
+									},
+									"err_msg": {
+										"value": {
+											"value": "@activity('nb_gold_fact_load_copy1').output.error.message",
+											"type": "Expression"
+										},
+										"type": "String"
+									},
+									"load_start_ts": {
+										"value": {
+											"value": "@activity('nb_gold_fact_load_copy1').ExecutionStartTime",
+											"type": "Expression"
+										},
+										"type": "DateTime"
+									},
+									"pl_name": {
+										"value": {
+											"value": "@pipeline().Pipeline",
+											"type": "Expression"
+										},
+										"type": "String"
+									},
+									"pl_run_id": {
+										"value": {
+											"value": "@pipeline().RunId",
+											"type": "Expression"
+										},
+										"type": "String"
+									},
+									"src_rows_read": {
+										"value": "",
+										"type": "Int64"
+									},
+									"src_tbl_name": {
+										"value": "",
+										"type": "String"
+									},
+									"status": {
+										"value": "",
+										"type": "String"
+									},
+									"tgt_rows_written": {
+										"value": "",
+										"type": "Int64"
+									},
+									"tgt_tbl_name": {
+										"value": "",
+										"type": "String"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "ls_AzureSqlDatabase_dev_clintrail_edc_src",
+								"type": "LinkedServiceReference",
+								"parameters": {
+									"pLsServerName": "azure-ms-sql-server-himanshu.database.windows.net",
+									"pLsDatabaseName": "dev_clintrail_edc_src"
+								}
+							}
+						},
+						{
+							"name": "Fail_Stored-procedure_edcsrcmetadata-usp-InsertAuditLog",
+							"type": "SqlServerStoredProcedure",
+							"dependsOn": [
+								{
+									"activity": "nb_gold_fact_load_copy1",
+									"dependencyConditions": [
+										"Failed"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": []
+						}
+					]
+				}
+			},
+			{
+				"name": "Filter_Dim",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "Lookup_table_silver_to_gold",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Lookup_table_silver_to_gold').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@equals(toUpper(string(item().EntityType)), 'DIMENSION')",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "Filter_FACT",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "ForEachDimension",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Lookup_table_silver_to_gold').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@equals(toUpper(string(item().EntityType)), 'FACT')",
+						"type": "Expression"
+					}
 				}
 			}
 		],
