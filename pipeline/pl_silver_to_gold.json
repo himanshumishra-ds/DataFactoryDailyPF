@@ -1,0 +1,140 @@
+{
+	"name": "pl_silver_to_gold",
+	"properties": {
+		"activities": [
+			{
+				"name": "Lookup_table_silver_to_gold",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "AzureSqlSource",
+						"sqlReaderQuery": {
+							"value": "@concat('select * from [',pipeline().parameters.pPLschemaname,'].[',pipeline().parameters.pPLtablename,'] where enabled=''True''')",
+							"type": "Expression"
+						},
+						"queryTimeout": "00:05:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "ds_azuresql_param",
+						"type": "DatasetReference",
+						"parameters": {
+							"p_ds_servername": "azure-ms-sql-server-himanshu.database.windows.net",
+							"p_ds_databasename": "dev_clintrail_edc_src",
+							"p_ds_schemaname": "edcsrcmetadata",
+							"p_ds_tablename": "srcEdcSilverToGoldControl"
+						}
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "ForEach1",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Lookup_table_silver_to_gold",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Lookup_table_silver_to_gold').output.value",
+						"type": "Expression"
+					},
+					"batchCount": 10,
+					"activities": [
+						{
+							"name": "nb_gold_dimensions_load",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": "/Users/himanshumishra001@hotmail.com/intelli_data_engineering_repository/Clinical_Trial_Project/silver_gold_load/HIM_nb_gold_dimensions",
+								"baseParameters": {
+									"EntityName": {
+										"value": "@string(item().EntityName)\n",
+										"type": "Expression"
+									},
+									"EntityType": {
+										"value": "@string(item().EntityType)",
+										"type": "Expression"
+									},
+									"ScdType": {
+										"value": "@string(item().ScdType)",
+										"type": "Expression"
+									},
+									"SrcCatalog": {
+										"value": "@string(item().SrcCatalog)",
+										"type": "Expression"
+									},
+									"SrcSchema": {
+										"value": "@string(item().SrcSchema)",
+										"type": "Expression"
+									},
+									"TgtCatalog": {
+										"value": "@string(item().TgtCatalog)",
+										"type": "Expression"
+									},
+									"businessKey": {
+										"value": "@string(item().BusinessKey)",
+										"type": "Expression"
+									},
+									"TgtSchema": {
+										"value": "@string(item().TgtSchema)",
+										"type": "Expression"
+									},
+									"TgtTableName": {
+										"value": "@string(item().TgtTableName)",
+										"type": "Expression"
+									},
+									"SrcTableName": {
+										"value": "@string(item().SrcTableName)",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "ls_AzureDatabricks_clinTrial",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"pPLschemaname": {
+				"type": "String",
+				"defaultValue": "edcsrcmetadata"
+			},
+			"pPLtablename": {
+				"type": "String",
+				"defaultValue": "srcEdcSilverToGoldControl"
+			}
+		},
+		"folder": {
+			"name": "dev_clintrail/SqlServerSrc_ADLSGen2Landing"
+		},
+		"annotations": []
+	}
+}
