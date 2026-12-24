@@ -1,0 +1,130 @@
+{
+	"name": "pl_clintrial_master",
+	"properties": {
+		"activities": [
+			{
+				"name": "pl_src_to_landing",
+				"description": "",
+				"type": "ExecutePipeline",
+				"dependsOn": [],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "pl_src_to_landing",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true
+				}
+			},
+			{
+				"name": "pl_landing_to_bronze",
+				"description": "",
+				"type": "ExecutePipeline",
+				"dependsOn": [
+					{
+						"activity": "pl_src_to_landing",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "pl_landing_to_bronze",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true,
+					"parameters": {
+						"pPLschemaname": {
+							"value": "edcsrcmetadata",
+							"type": "Expression"
+						},
+						"pPLtablename": {
+							"value": "srcEdcLandToBronzeControl",
+							"type": "Expression"
+						}
+					}
+				}
+			},
+			{
+				"name": "pl_bronze_to_silver",
+				"description": "",
+				"type": "ExecutePipeline",
+				"dependsOn": [
+					{
+						"activity": "pl_landing_to_bronze",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "pl_bronze_to_silver",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true,
+					"parameters": {
+						"pPLschemaname": {
+							"value": "edcsrcmetadata",
+							"type": "Expression"
+						},
+						"pPLtablename": {
+							"value": "srcEdcBronzeToSilverControl",
+							"type": "Expression"
+						}
+					}
+				}
+			},
+			{
+				"name": "pl_silver_to_gold_DIM_FACT",
+				"description": "",
+				"type": "ExecutePipeline",
+				"dependsOn": [
+					{
+						"activity": "pl_bronze_to_silver",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "pl_silver_to_gold",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true,
+					"parameters": {
+						"pPLschemaname": {
+							"value": "edcsrcmetadata",
+							"type": "Expression"
+						},
+						"pPLtablename": {
+							"value": "srcEdcSilverToGoldControl",
+							"type": "Expression"
+						}
+					}
+				}
+			}
+		],
+		"folder": {
+			"name": "dev_clintrail/SqlServerSrc_ADLSGen2Landing"
+		},
+		"annotations": []
+	}
+}
