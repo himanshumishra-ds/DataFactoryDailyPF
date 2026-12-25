@@ -1,6 +1,7 @@
 {
 	"name": "TT_PRACTICE",
 	"properties": {
+		"description": "sdgsg",
 		"annotations": [],
 		"runtimeState": "Stopped",
 		"pipeline": {
