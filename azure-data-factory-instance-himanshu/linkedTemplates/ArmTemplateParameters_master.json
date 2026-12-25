@@ -41,12 +41,6 @@
 		"ls_adls_param_properties_typeProperties_url": {
 			"value": "https://devclintrailedcsrc.dfs.core.windows.net"
 		},
-		"TT_PRACTICE_properties_pipeline_parameters_windowStart": {
-			"value": "@trigger().outputs.windowStartTime"
-		},
-		"TT_PRACTICE_properties_pipeline_parameters_windowEnd": {
-			"value": "@trigger().outputs.windowEndTime"
-		},
 		"containerUri": {
 			"value": ""
 		},
