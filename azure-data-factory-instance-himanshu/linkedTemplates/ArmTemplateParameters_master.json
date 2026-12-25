@@ -1,0 +1,51 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "azure-data-factory-instance-himanshu"
+		},
+		"AzureDataLakeStorage_indonesia_intellibistorage02_accountKey": {
+			"value": ""
+		},
+		"AzureDataLakeStorage_indonesia_intellibistorage02_properties_typeProperties_url": {
+			"value": "https://intellibistorage02.dfs.core.windows.net/"
+		},
+		"AzureDatabricks1_properties_typeProperties_existingClusterId": {
+			"value": "1216-054443-s09nskvf"
+		},
+		"AzureKeyVault1_properties_typeProperties_baseUrl": {
+			"value": "https://kv-himanshu-practice.vault.azure.net/"
+		},
+		"ls_AzureDatabricks_clinTrial_properties_typeProperties_existingClusterId": {
+			"value": "1216-054443-s09nskvf"
+		},
+		"ls_AzureSqlDatabase_dev_clintrail_edc_src_properties_typeProperties_server": {
+			"value": "azure-ms-sql-server-himanshu.database.windows.net"
+		},
+		"ls_AzureSqlDatabase_dev_clintrail_edc_src_properties_typeProperties_database": {
+			"value": "@{linkedService().pLsDatabaseName}"
+		},
+		"ls_AzureSqlDatabase_dev_clintrail_edc_src_properties_typeProperties_userName": {
+			"value": "CloudSA3752a683"
+		},
+		"ls_AzureSqlDatabase_param_properties_typeProperties_server": {
+			"value": "@{linkedService().p_ls_servername}"
+		},
+		"ls_AzureSqlDatabase_param_properties_typeProperties_database": {
+			"value": "@{linkedService().p_ls_databasename}"
+		},
+		"ls_AzureSqlDatabase_param_properties_typeProperties_userName": {
+			"value": "CloudSA3752a683"
+		},
+		"ls_adls_param_properties_typeProperties_url": {
+			"value": "https://devclintrailedcsrc.dfs.core.windows.net"
+		},
+		"containerUri": {
+			"value": ""
+		},
+		"containerSasToken": {
+			"value": ""
+		}
+	}
+}
