@@ -1526,6 +1526,97 @@
 			]
 		},
 		{
+			"name": "[concat(parameters('factoryName'), '/pl_tw_practice')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "Lookup_table_silver_to_gold",
+						"type": "Lookup",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"source": {
+								"type": "AzureSqlSource",
+								"sqlReaderQuery": {
+									"value": "SELECT COUNT(*) AS row_count\nFROM src.DM\nWHERE MODIFIED_TS >= '@{formatDateTime(pipeline().parameters.windowStart, 'yyyy-MM-dd HH:mm:ss')}'\n  AND MODIFIED_TS <  '@{formatDateTime(pipeline().parameters.windowEnd, 'yyyy-MM-dd HH:mm:ss')}'",
+									"type": "Expression"
+								},
+								"queryTimeout": "00:05:00",
+								"partitionOption": "None"
+							},
+							"dataset": {
+								"referenceName": "ds_azuresql_param",
+								"type": "DatasetReference",
+								"parameters": {
+									"p_ds_servername": "azure-ms-sql-server-himanshu.database.windows.net",
+									"p_ds_databasename": "dev_clintrail_edc_src",
+									"p_ds_schemaname": "src",
+									"p_ds_tablename": "dm"
+								}
+							},
+							"firstRowOnly": true
+						}
+					},
+					{
+						"name": "Set variable1",
+						"type": "SetVariable",
+						"dependsOn": [
+							{
+								"activity": "Lookup_table_silver_to_gold",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"variableName": "msg",
+							"value": {
+								"value": "@concat('Window ', pipeline().parameters.windowStart, ' to ', pipeline().parameters.windowEnd, ' | rows = ', string(activity('Lookup_table_silver_to_gold').output.firstRow.row_count))",
+								"type": "Expression"
+							}
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"parameters": {
+					"windowStart": {
+						"type": "string"
+					},
+					"windowEnd": {
+						"type": "string"
+					}
+				},
+				"variables": {
+					"msg": {
+						"type": "String"
+					}
+				},
+				"folder": {
+					"name": "dev_clintrail/SqlServerSrc_ADLSGen2Landing"
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/ds_azuresql_param')]"
+			]
+		},
+		{
 			"name": "[concat(parameters('factoryName'), '/ds_adls_devclintrailedcsrc')]",
 			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
@@ -1797,103 +1888,13 @@
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/pl_tw_practice')]",
-			"type": "Microsoft.DataFactory/factories/pipelines",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"activities": [
-					{
-						"name": "Lookup_table_silver_to_gold",
-						"type": "Lookup",
-						"dependsOn": [],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"source": {
-								"type": "AzureSqlSource",
-								"sqlReaderQuery": {
-									"value": "SELECT COUNT(*) AS row_count\nFROM src.DM\nWHERE MODIFIED_TS >= '@{formatDateTime(pipeline().parameters.windowStart, 'yyyy-MM-dd HH:mm:ss')}'\n  AND MODIFIED_TS <  '@{formatDateTime(pipeline().parameters.windowEnd, 'yyyy-MM-dd HH:mm:ss')}'",
-									"type": "Expression"
-								},
-								"queryTimeout": "00:05:00",
-								"partitionOption": "None"
-							},
-							"dataset": {
-								"referenceName": "ds_azuresql_param",
-								"type": "DatasetReference",
-								"parameters": {
-									"p_ds_servername": "azure-ms-sql-server-himanshu.database.windows.net",
-									"p_ds_databasename": "dev_clintrail_edc_src",
-									"p_ds_schemaname": "src",
-									"p_ds_tablename": "dm"
-								}
-							},
-							"firstRowOnly": true
-						}
-					},
-					{
-						"name": "Set variable1",
-						"type": "SetVariable",
-						"dependsOn": [
-							{
-								"activity": "Lookup_table_silver_to_gold",
-								"dependencyConditions": [
-									"Succeeded"
-								]
-							}
-						],
-						"policy": {
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"variableName": "msg",
-							"value": {
-								"value": "@concat('Window ', pipeline().parameters.windowStart, ' to ', pipeline().parameters.windowEnd, ' | rows = ', string(activity('Lookup_table_silver_to_gold').output.firstRow.row_count))",
-								"type": "Expression"
-							}
-						}
-					}
-				],
-				"policy": {
-					"elapsedTimeMetric": {}
-				},
-				"parameters": {
-					"windowStart": {
-						"type": "string"
-					},
-					"windowEnd": {
-						"type": "string"
-					}
-				},
-				"variables": {
-					"msg": {
-						"type": "String"
-					}
-				},
-				"folder": {
-					"name": "dev_clintrail/SqlServerSrc_ADLSGen2Landing"
-				},
-				"annotations": []
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/datasets/ds_azuresql_param')]"
-			]
-		},
-		{
 			"name": "[concat(parameters('factoryName'), '/TT_PRACTICE')]",
 			"type": "Microsoft.DataFactory/factories/triggers",
 			"apiVersion": "2018-06-01",
 			"properties": {
+				"description": "sdgsg",
 				"annotations": [],
-				"runtimeState": "Started",
+				"runtimeState": "Stopped",
 				"pipeline": {
 					"pipelineReference": {
 						"referenceName": "pl_tw_practice",
