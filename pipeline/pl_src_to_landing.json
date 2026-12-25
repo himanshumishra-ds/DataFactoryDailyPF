@@ -1,0 +1,269 @@
+{
+	"name": "pl_src_to_landing",
+	"properties": {
+		"activities": [
+			{
+				"name": "Lookup_table_source_to_landing",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "AzureSqlSource",
+						"queryTimeout": "00:05:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "ds_azuresql_param",
+						"type": "DatasetReference",
+						"parameters": {
+							"p_ds_servername": "azure-ms-sql-server-himanshu.database.windows.net",
+							"p_ds_databasename": "dev_clintrail_edc_src",
+							"p_ds_schemaname": "edcsrcmetadata",
+							"p_ds_tablename": "srcEdcClintrailToLandControl"
+						}
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "ForEach1",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Lookup_table_source_to_landing",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Lookup_table_source_to_landing').output.value",
+						"type": "Expression"
+					},
+					"isSequential": false,
+					"batchCount": 5,
+					"activities": [
+						{
+							"name": "copy_data_sql_server_to_landing",
+							"type": "Copy",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "AzureSqlSource",
+									"queryTimeout": "00:10:00",
+									"partitionOption": "None"
+								},
+								"sink": {
+									"type": "ParquetSink",
+									"storeSettings": {
+										"type": "AzureBlobFSWriteSettings"
+									},
+									"formatSettings": {
+										"type": "ParquetWriteSettings"
+									}
+								},
+								"enableStaging": false,
+								"translator": {
+									"type": "TabularTranslator",
+									"typeConversion": true,
+									"typeConversionSettings": {
+										"allowDataTruncation": true,
+										"treatBooleanAsNumber": false
+									}
+								}
+							},
+							"inputs": [
+								{
+									"referenceName": "ds_azuresql_param",
+									"type": "DatasetReference",
+									"parameters": {
+										"p_ds_servername": {
+											"value": "@item().SrcServerName",
+											"type": "Expression"
+										},
+										"p_ds_databasename": {
+											"value": "@item().SrcDatabaseName",
+											"type": "Expression"
+										},
+										"p_ds_schemaname": {
+											"value": "@item().SrcSchemaName",
+											"type": "Expression"
+										},
+										"p_ds_tablename": {
+											"value": "@item().SrcTableName",
+											"type": "Expression"
+										}
+									}
+								}
+							],
+							"outputs": [
+								{
+									"referenceName": "ds_adls_devclintrailedcsrc",
+									"type": "DatasetReference",
+									"parameters": {
+										"p_ds_container_name": {
+											"value": "@item().LandingContainerName",
+											"type": "Expression"
+										},
+										"p_ds_folder_name": {
+											"value": "@concat(item().SrcSchemaName,'/',item().SrcTableName,'/ingest_date=',formatDateTime(utcNow(),'yyyy-MM-dd'))",
+											"type": "Expression"
+										},
+										"p_ds_file_name": {
+											"value": "@concat(item().SrcTableName,'_',formatDateTime(utcNow(),'yyyyMMddHHmmss'),'.parquet')",
+											"type": "Expression"
+										}
+									}
+								}
+							]
+						},
+						{
+							"name": "LookupGetMaxMetaData",
+							"description": "here we are finding the maximum value of modified date column \nselect max(modified_ts) from src.DM",
+							"type": "Lookup",
+							"dependsOn": [
+								{
+									"activity": "copy_data_sql_server_to_landing",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 3,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "AzureSqlSource",
+									"sqlReaderQuery": {
+										"value": "@concat('select max(',coalesce(item().WatermarkColName,'modified_ts'),')' ,' as NewWatermarkValue ',' from ' ,item().SrcSchemaName,'.',item().SrcTableName)\n\n\n",
+										"type": "Expression"
+									},
+									"queryTimeout": "00:30:00",
+									"partitionOption": "None"
+								},
+								"dataset": {
+									"referenceName": "ds_azuresql_param",
+									"type": "DatasetReference",
+									"parameters": {
+										"p_ds_servername": {
+											"value": "@item().SrcServerName",
+											"type": "Expression"
+										},
+										"p_ds_databasename": {
+											"value": "@item().SrcDatabaseName",
+											"type": "Expression"
+										},
+										"p_ds_schemaname": {
+											"value": "@item().SrcSchemaName",
+											"type": "Expression"
+										},
+										"p_ds_tablename": {
+											"value": "@item().SrcTableName",
+											"type": "Expression"
+										}
+									}
+								},
+								"firstRowOnly": false
+							}
+						},
+						{
+							"name": "Stored procedureUpdateMaxModifiedDataTime",
+							"type": "SqlServerStoredProcedure",
+							"dependsOn": [
+								{
+									"activity": "LookupGetMaxMetaData",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 3,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"storedProcedureName": "edcsrcmetadata.usp_UpdateMxWatermark",
+								"storedProcedureParameters": {
+									"MetadataId": {
+										"value": {
+											"value": "@item().MetadataId",
+											"type": "Expression"
+										},
+										"type": "Int32"
+									},
+									"NewWatermarkValue": {
+										"value": {
+											"value": "@activity('LookupGetMaxMetaData').output.value[0].NewWatermarkValue\n",
+											"type": "Expression"
+										},
+										"type": "Datetime"
+									},
+									"RowsCopied": {
+										"value": {
+											"value": "@activity('copy_data_sql_server_to_landing').output.rowsCopied",
+											"type": "Expression"
+										},
+										"type": "Int32"
+									},
+									"PipelineRunId ": {
+										"value": {
+											"value": "@pipeline().RunId",
+											"type": "Expression"
+										},
+										"type": "String"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "ls_AzureSqlDatabase_dev_clintrail_edc_src",
+								"type": "LinkedServiceReference",
+								"parameters": {
+									"pLsServerName": {
+										"value": "@item().SrcServerName",
+										"type": "Expression"
+									},
+									"pLsDatabaseName": {
+										"value": "@item().SrcDatabaseName",
+										"type": "Expression"
+									}
+								}
+							}
+						}
+					]
+				}
+			}
+		],
+		"folder": {
+			"name": "dev_clintrail/SqlServerSrc_ADLSGen2Landing"
+		},
+		"annotations": []
+	}
+}
